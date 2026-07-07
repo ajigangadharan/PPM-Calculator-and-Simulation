@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>IES PPM Calculator v1.6.2 | SIRA Management</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --sira-blue: #004a99; --sira-gold: #b8860b; --bg-black: #0a0a0a;
+            --card-gray: #1a1a1a; --text-gray: #e2e8f0; --border-gray: #333333;
+            --status-pass: #16a34a; --status-fail: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body { 
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; 
+            background: var(--bg-black); 
+            color: var(--text-gray); 
+            margin: 0; 
+            padding: 12px; 
+            box-sizing: border-box; 
+        }
+        
+        .container { 
+            max-width: 1600px; 
+            margin: auto; 
+        }
+        
+        .header { 
+            display: flex; 
+            flex-direction: column;
+            gap: 12px;
+            border-bottom: 3px solid var(--sira-gold); 
+            padding-bottom: 10px; 
+            margin-bottom: 20px; 
+        }
+        
+        .header > div:first-child {
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 1.4rem;
+            margin: 0;
+        }
+        
+        .header > div:last-child {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+        
+        /* Project Meta - Mobile First */
+        .project-meta { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); 
+            gap: 12px; 
+            background: #111; 
+            padding: 15px; 
+            border-radius: 8px; 
+            margin-bottom: 20px; 
+            border: 1px solid var(--border-gray); 
+        }
+        
+        .meta-group label { 
+            display: block; 
+            font-size: 0.65rem; 
+            color: var(--sira-gold); 
+            text-transform: uppercase; 
+            margin-bottom: 4px; 
+            font-weight: bold; 
+        }
+        
+        .meta-group input { 
+            width: 100%; 
+            background: transparent; 
+            border: none; 
+            border-bottom: 1px solid #444; 
+            color: white; 
+            padding: 8px 0 5px 0; 
+            font-size: 0.85rem; 
+        }
+        
+        /* Main Grid - Mobile Responsive */
+        .main-grid { 
+            display: grid; 
+            grid-template-columns: 1fr; 
+            gap: 16px; 
+            margin-bottom: 24px; 
+        }
+        
+        @media (min-width: 900px) {
+            .main-grid { 
+                grid-template-columns: 420px 1fr 300px; 
+                gap: 20px; 
+            }
+            .header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .header > div:first-child {
+                text-align: left;
+            }
+            body {
+                padding: 20px;
+            }
+        }
+        
+        @media (min-width: 1200px) {
+            .main-grid { 
+                grid-template-columns: 500px 1fr 350px; 
+            }
+        }
+        
+        .card { 
+            background: var(--card-gray); 
+            padding: 16px; 
+            border-radius: 8px; 
+            border: 1px solid var(--border-gray); 
+            display: flex; 
+            flex-direction: column; 
+        }
+        
+        h3 { 
+            margin-top: 0; 
+            color: var(--sira-gold); 
+            font-size: 0.85rem; 
+            text-transform: uppercase; 
+            border-left: 3px solid var(--sira-blue); 
+            padding-left: 10px; 
+            margin-bottom: 15px; 
+        }
+        
+        .input-row { 
+            display: grid; 
+            grid-template-columns: 1fr; 
+            gap: 12px; 
+            margin-bottom: 12px; 
+        }
+        
+        @media (min-width: 480px) {
+            .input-row { 
+                grid-template-columns: 1fr 1fr; 
+                gap: 15px; 
+            }
+            .input-row[style*="grid-template-columns: 1fr;"] {
+                grid-template-columns: 1fr !important;
+            }
+        }
+        
+        label { 
+            display: block; 
+            font-size: 0.65rem; 
+            color: #94a3b8; 
+            text-transform: uppercase; 
+            margin-bottom: 4px; 
+            font-weight: bold; 
+        }
+        
+        input, select { 
+            width: 100%; 
+            padding: 10px; 
+            background: #000; 
+            border: 1px solid var(--border-gray); 
+            color: white; 
+            border-radius: 6px; 
+            font-size: 0.85rem; 
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        select {
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 14px;
+        }
+        
+        .btn { 
+            padding: 12px 16px; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            text-transform: uppercase; 
+            font-size: 0.7rem; 
+            transition: 0.2s; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .btn:active {
+            transform: scale(0.97);
+        }
+        
+        .btn-primary { 
+            background: var(--sira-blue); 
+            color: white; 
+            width: 100%; 
+        }
+        
+        .btn-update { 
+            background: #1e3a8a; 
+            display: none; 
+            width: 100%; 
+        }
+        
+        .btn-pdf { 
+            background: #b91c1c; 
+            color: white; 
+        }
+        
+        .btn-save { 
+            background: var(--sira-gold); 
+            color: white; 
+        }
+        
+        .btn-csv { 
+            background: #065f46; 
+            color: white; 
+        }
+        
+        /* Metrics Cards */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .metric-card {
+            background: #000;
+            padding: 12px 8px;
+            text-align: center;
+            border-top: 2px solid var(--sira-blue);
+            border-radius: 4px;
+        }
+        
+        .metric-value {
+            display: block;
+            font-size: 1.3rem;
+            font-weight: 800;
+            word-break: break-word;
+        }
+        
+        .metric-label {
+            font-size: 0.5rem;
+            color: #94a3b8;
+            letter-spacing: 0.5px;
+        }
+        
+        @media (min-width: 480px) {
+            .metrics-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        
+        /* Table - Horizontal Scroll on Mobile */
+        .registry-card { 
+            background: var(--card-gray); 
+            border-radius: 8px; 
+            border: 1px solid var(--border-gray); 
+            overflow-x: auto; 
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            font-size: 0.7rem; 
+            min-width: 700px; 
+        }
+        
+        th { 
+            background: #000; 
+            color: var(--sira-gold); 
+            padding: 12px 8px; 
+            text-align: left; 
+            text-transform: uppercase; 
+            border-bottom: 2px solid var(--border-gray); 
+            font-size: 0.6rem; 
+            white-space: nowrap;
+        }
+        
+        td { 
+            padding: 10px 8px; 
+            border-bottom: 1px solid #222; 
+            vertical-align: middle; 
+        }
+        
+        .action-btns { 
+            display: flex; 
+            gap: 6px; 
+            flex-wrap: wrap;
+            justify-content: flex-start;
+        }
+        
+        .action-btns button { 
+            background: #333; 
+            color: white; 
+            border: none; 
+            padding: 6px 10px; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            font-size: 0.65rem; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .action-btns button:active {
+            background: #555;
+        }
+        
+        .badge { 
+            padding: 4px 8px; 
+            border-radius: 4px; 
+            font-weight: bold; 
+            font-size: 0.6rem; 
+            display: inline-block; 
+            min-width: 50px; 
+            text-align: center; 
+        }
+        
+        .status-pass { 
+            background: var(--status-pass); 
+            color: white; 
+        }
+        
+        .status-fail { 
+            background: var(--status-fail); 
+            color: white; 
+        }
+        
+        .status-type-select { 
+            background: #111; 
+            color: #fff; 
+            border: 1px solid #444; 
+            font-size: 0.65rem; 
+            padding: 5px; 
+            border-radius: 4px; 
+            width: 110px; 
+        }
+        
+        /* DORI List */
+        .dori-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            background: #000;
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 3px solid;
+            align-items: center;
+        }
+        
+        .dori-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        /* Chart Container */
+        .chart-container {
+            flex-grow: 1;
+            min-height: 200px;
+            margin-top: 10px;
+        }
+        
+        canvas {
+            max-height: 200px;
+            width: 100% !important;
+        }
+        
+        /* Print Styles - Preserved */
+        @media print {
+            @page { size: landscape; margin: 1cm; }
+            body { background: white !important; color: black !important; padding: 0; margin: 0; }
+            .main-grid, .header .btn, .btn, .project-meta, .action-btns, .status-type-select { display: none !important; }
+            .print-only { display: block !important; color: black !important; }
+            .print-header { border-bottom: 3px solid #004a99; margin-bottom: 20px; padding-bottom: 10px; }
+            .print-header h1 { color: #004a99 !important; margin: 0; font-size: 22pt; }
+            .print-meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; font-size: 11pt; font-weight: bold; }
+            .registry-card { border: none; background: white; overflow-x: visible; }
+            table { min-width: 100% !important; width: 100% !important; color: black !important; border: 1px solid #000; }
+            th { background: #f0f0f0 !important; color: black !important; border: 1px solid #000; }
+            td { border: 1px solid #000; color: black !important; font-size: 9pt; }
+            .badge { border: 1px solid black; color: black !important; background: transparent !important; }
+            .pdf-target-val { display: inline-block !important; }
+            * { color: black !important; }
+        }
+        
+        .print-only { display: none; }
+        .pdf-target-val { display: none; }
+        
+        /* Touch optimizations */
+        button, select, input, .action-btns button {
+            touch-action: manipulation;
+        }
+        
+        /* Better spacing for mobile */
+        @media (max-width: 480px) {
+            .card {
+                padding: 14px;
+            }
+            .project-meta {
+                padding: 12px;
+            }
+            td, th {
+                padding: 8px 6px;
+            }
+            .status-type-select {
+                width: 100px;
+                font-size: 0.6rem;
+                padding: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div>
+            <h1 style="margin:0;">IES PPM CALCULATOR PRO</h1>
+            <div style="color: #94a3b8; font-size: 0.7rem;">SIRA V2.0 Compliance | Management v1.6.2</div>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn btn-csv" onclick="exportCSV()">Export CSV</button>
+            <button class="btn btn-save" onclick="saveToFile()">Save Progress</button>
+            <button class="btn btn-pdf" onclick="syncPrintData(); window.print();">Export PDF</button>
+        </div>
+    </div>
+
+    <script id="embedded-data">
+        var savedData = {"name":"","client":"","date":"","author":"","registry":[]};
+    </script>
+
+    <div class="print-only">
+        <div class="print-header">
+            <h1>IES CAMERA COMPLIANCE REPORT</h1>
+            <div class="print-meta-grid">
+                <div>Project: <span id="pdf-proj"></span></div>
+                <div>Client: <span id="pdf-client"></span></div>
+                <div>Prepared By: <span id="pdf-author"></span></div>
+                <div>Date: <span id="pdf-date"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="project-meta">
+        <div class="meta-group"><label>Project Name</label><input type="text" id="pName" placeholder="Enter project name"></div>
+        <div class="meta-group"><label>Client Name</label><input type="text" id="pClient" placeholder="Enter client name"></div>
+        <div class="meta-group"><label>Report Date</label><input type="date" id="pDate"></div>
+        <div class="meta-group"><label>Prepared By</label><input type="text" id="pAuthor" placeholder="Your name"></div>
+    </div>
+
+    <div class="main-grid">
+        <div class="card">
+            <h3>Camera Input</h3>
+            <input type="hidden" id="editIndex" value="-1">
+            <div class="input-row">
+                <div><label>Cam No.</label><input type="text" id="cID" value="C-01"></div>
+                <div><label>Manufacturer</label><input type="text" id="cBrand" value="Generic"></div>
+            </div>
+            <div class="input-row" style="grid-template-columns: 1fr;">
+                <div><label>Model</label><input type="text" id="cModel" value="Standard IP"></div>
+            </div>
+            <div class="input-row">
+                <div><label>Resolution</label>
+                    <select id="cRes" onchange="calculate()">
+                        <option value="1280">1.3 MP (1280 × 960)</option>
+                        <option value="1600">2 MP (1600 × 1200)</option>
+                        <option value="1920">2 MP (1920 × 1080)</option>
+                        <option value="2048">3 MP (2048 × 1536)</option>
+                        <option value="2688" selected>4 MP (2688 × 1520)</option>
+                        <option value="2592">5 MP (2592 × 1944)</option>
+                        <option value="3072">6 MP (3072 × 2048)</option>
+                        <option value="3840">8 MP (3840 × 2160)</option>
+                        <option value="4000">12 MP (4000 × 3000)</option>
+                    </select>
+                </div>
+                <div><label>Sensor Size</label>
+                    <select id="cSensor" onchange="calculate()">
+                        <option value="3.6">1/4"</option>
+                        <option value="4.8">1/3"</option>
+                        <option value="5.27">1/2.7"</option>
+                        <option value="5.12" selected>1/2.8"</option>
+                        <option value="6.4">1/2"</option>
+                        <option value="7.18">1/1.8"</option>
+                        <option value="8.8">2/3"</option>
+                        <option value="12.8">1"</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-row">
+                <div><label>Focal (mm)</label><input type="number" id="cFocal" value="4.0" step="0.1" oninput="calculate()"></div>
+                <div><label>Distance (m)</label><input type="number" id="cDist" value="10.0" oninput="calculate()"></div>
+            </div>
+            <div class="input-row">
+                <div><label>Install Ht (m)</label><input type="number" id="cH" value="3.5" oninput="calculate()"></div>
+                <div><label>Target Ht (m)</label><input type="number" id="cT" value="1.6" oninput="calculate()"></div>
+            </div>
+            <button id="addBtn" class="btn btn-primary" onclick="addToProject()">➕ Add Camera to Project</button>
+            <button id="updateBtn" class="btn btn-update" onclick="applyUpdate()">✏️ Update Camera Entry</button>
+        </div>
+
+        <div class="card">
+            <div class="metrics-grid">
+                <div class="metric-card"><span id="outPpm" class="metric-value">0</span><span class="metric-label">PPM</span></div>
+                <div class="metric-card"><span id="outFov" class="metric-value">0m</span><span class="metric-label">FOV Width</span></div>
+                <div class="metric-card"><span id="outTilt" class="metric-value">0°</span><span class="metric-label">Tilt Angle</span></div>
+                <div class="metric-card"><span id="outSlant" class="metric-value">0m</span><span class="metric-label">Slant Dist</span></div>
+            </div>
+            <div class="chart-container"><canvas id="ppmChart"></canvas></div>
+        </div>
+
+        <div class="card">
+            <h3>SIRA DORI Status</h3>
+            <div id="doriList"></div>
+            <div style="background:#064e3b; color:#6ee7b7; padding:10px; border-radius:4px; text-align:center; font-weight:bold; font-size: 0.6rem; margin-top: 12px;">✓ SIRA APPROVED LOGIC</div>
+        </div>
+    </div>
+
+    <div class="registry-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th><th>Brand</th><th>Model</th>
+                    <th>Focal</th><th>Dist</th><th>Ht</th><th>Tilt</th><th>FOV</th><th>PPM</th>
+                    <th>Target/Status</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="regBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const SIRA = { "Identification": 300, "Recognition": 125, "Observation": 62.5, "Detection": 30, "Monitoring": 12.5 };
+    const COLORS = ['#ff0000', '#0000ff', '#ffa500', '#008000', '#00d4ff']; 
+    
+    let projectRegistry = [];
+    let chart;
+
+    function calculate() {
+        const hPix = parseFloat(document.getElementById('cRes').value);
+        const sW = parseFloat(document.getElementById('cSensor').value);
+        const focal = parseFloat(document.getElementById('cFocal').value);
+        const dist = parseFloat(document.getElementById('cDist').value);
+        const hC = parseFloat(document.getElementById('cH').value);
+        const hT = parseFloat(document.getElementById('cT').value);
+        const slant = Math.sqrt(Math.pow(dist, 2) + Math.pow(Math.abs(hC-hT), 2));
+        const tilt = Math.atan(Math.abs(hC-hT) / dist) * (180/Math.PI);
+        const fovW = (slant * sW) / focal;
+        const ppm = hPix / fovW;
+        document.getElementById('outPpm').innerText = Math.round(ppm);
+        document.getElementById('outFov').innerText = fovW.toFixed(2) + "m";
+        document.getElementById('outTilt').innerText = isNaN(tilt) ? "0" : tilt.toFixed(1) + "°";
+        document.getElementById('outSlant').innerText = slant.toFixed(2) + "m";
+        renderDORI(ppm); renderChart(Math.round(ppm));
+    }
+
+    function renderDORI(ppm) {
+        const doriHtml = Object.entries(SIRA).map(([k,v], i) => {
+            const pass = ppm >= v;
+            return `<div class="dori-item" style="border-left-color: ${COLORS[i]};">
+                <span class="dori-label" style="color:${COLORS[i]}">${k}</span>
+                <span class="badge ${pass?'status-pass':'status-fail'}">${pass?'PASS':'FAIL'}</span>
+            </div>`;
+        }).join('');
+        document.getElementById('doriList').innerHTML = doriHtml;
+    }
+
+    function renderChart(val) {
+        const ctx = document.getElementById('ppmChart').getContext('2d');
+        if (chart) chart.destroy();
+        chart = new Chart(ctx, { 
+            type: 'bar', 
+            data: { 
+                labels: Object.keys(SIRA), 
+                datasets: [{ data: Array(5).fill(val), type: 'line', borderColor: '#b8860b', borderWidth: 2, pointRadius: 0, fill: false }, { data: Object.values(SIRA), backgroundColor: COLORS }] 
+            }, 
+            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false } } } 
+        });
+    }
+
+    function addToProject() {
+        const cam = { 
+            id: document.getElementById('cID').value, 
+            brand: document.getElementById('cBrand').value, 
+            model: document.getElementById('cModel').value, 
+            res: document.getElementById('cRes').value, 
+            sensor: document.getElementById('cSensor').value, 
+            focal: document.getElementById('cFocal').value, 
+            fov: document.getElementById('outFov').innerText, 
+            ppm: document.getElementById('outPpm').innerText, 
+            dist: document.getElementById('cDist').value, 
+            h: document.getElementById('cH').value, 
+            t: document.getElementById('cT').value, 
+            tilt: document.getElementById('outTilt').innerText, 
+            target: "Identification" 
+        };
+        projectRegistry.push(cam); 
+        updateUI();
+        // Reset edit mode
+        document.getElementById('addBtn').style.display = 'block';
+        document.getElementById('updateBtn').style.display = 'none';
+        document.getElementById('editIndex').value = '-1';
+    }
+
+    function updateUI() {
+        if(projectRegistry.length === 0) {
+            document.getElementById('regBody').innerHTML = '<tr><td colspan="11" style="text-align:center; padding:30px;">📷 No cameras added. Add your first camera above.</td></tr>';
+            return;
+        }
+        document.getElementById('regBody').innerHTML = projectRegistry.map((c, i) => {
+            const isPass = parseInt(c.ppm) >= SIRA[c.target];
+            return `<tr>
+                <td>${escapeHtml(c.id)}</td>
+                <td>${escapeHtml(c.brand)}</td>
+                <td>${escapeHtml(c.model)}</td>
+                <td>${c.focal}mm</td>
+                <td>${c.dist}m</td>
+                <td>${c.h}m</td>
+                <td>${c.tilt}</td>
+                <td>${c.fov}</td>
+                <td>${c.ppm}</td>
+                <td><div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;"><span class="pdf-target-val">${c.target}</span><select class="status-type-select" onchange="projectRegistry[${i}].target=this.value;updateUI()">${Object.keys(SIRA).map(opt=>`<option value="${opt}" ${c.target===opt?'selected':''}>${opt}</option>`).join('')}</select><span class="badge ${isPass?'status-pass':'status-fail'}">${isPass?'PASS':'FAIL'}</span></div></td>
+                <td class="action-btns"><button onclick="move(${i},-1)">↑</button><button onclick="move(${i},1)">↓</button><button onclick="editCam(${i})">Edit</button><button onclick="duplicate(${i})">Copy</button><button onclick="deleteCam(${i})" style="background:#7f1d1d;">Del</button></td>
+            </tr>`;
+        }).join('');
+    }
+    
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function deleteCam(i) {
+        if(confirm('Delete camera ' + projectRegistry[i].id + '?')) {
+            projectRegistry.splice(i,1);
+            updateUI();
+        }
+    }
+
+    function move(i, d) { 
+        if(i+d < 0 || i+d >= projectRegistry.length) return; 
+        [projectRegistry[i], projectRegistry[i+d]] = [projectRegistry[i+d], projectRegistry[i]]; 
+        updateUI(); 
+    }
+    
+    function duplicate(i) { 
+        projectRegistry.splice(i+1, 0, {...projectRegistry[i], id: projectRegistry[i].id + "_Copy"}); 
+        updateUI(); 
+    }
+    
+    function editCam(i) {
+        const c = projectRegistry[i]; 
+        document.getElementById('cID').value = c.id; 
+        document.getElementById('cBrand').value = c.brand; 
+        document.getElementById('cModel').value = c.model; 
+        document.getElementById('cDist').value = c.dist; 
+        document.getElementById('cH').value = c.h; 
+        document.getElementById('cT').value = c.t || "1.6";
+        document.getElementById('cFocal').value = c.focal;
+        // Restore dropdown values
+        if(c.res) document.getElementById('cRes').value = c.res;
+        if(c.sensor) document.getElementById('cSensor').value = c.sensor;
+        document.getElementById('editIndex').value = i; 
+        document.getElementById('addBtn').style.display = 'none'; 
+        document.getElementById('updateBtn').style.display = 'block'; 
+        calculate(); 
+    }
+
+    function applyUpdate() {
+        const i = parseInt(document.getElementById('editIndex').value); 
+        if(i >= 0 && projectRegistry[i]) {
+            projectRegistry[i] = { 
+                ...projectRegistry[i], 
+                id: document.getElementById('cID').value, 
+                brand: document.getElementById('cBrand').value, 
+                model: document.getElementById('cModel').value, 
+                res: document.getElementById('cRes').value,
+                sensor: document.getElementById('cSensor').value,
+                focal: document.getElementById('cFocal').value,
+                dist: document.getElementById('cDist').value, 
+                h: document.getElementById('cH').value, 
+                t: document.getElementById('cT').value,
+                fov: document.getElementById('outFov').innerText, 
+                ppm: document.getElementById('outPpm').innerText, 
+                tilt: document.getElementById('outTilt').innerText 
+            }; 
+        }
+        document.getElementById('addBtn').style.display = 'block'; 
+        document.getElementById('updateBtn').style.display = 'none'; 
+        document.getElementById('editIndex').value = '-1';
+        updateUI(); 
+    }
+
+    function saveToFile() {
+        const data = { 
+            name: document.getElementById('pName').value, 
+            client: document.getElementById('pClient').value, 
+            date: document.getElementById('pDate').value, 
+            author: document.getElementById('pAuthor').value, 
+            registry: projectRegistry 
+        };
+        const content = document.documentElement.outerHTML.replace(/var savedData = \{.*?\};/, "var savedData = " + JSON.stringify(data) + ";");
+        const blob = new Blob([content], {type: "text/html"});
+        const a = document.createElement("a"); 
+        a.href = URL.createObjectURL(blob); 
+        a.download = (data.name || "PPM_Project") + "_v1.6.2.html"; 
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 100);
+    }
+
+    function exportCSV() {
+        let csv = "\uFEFFID,Brand,Model,Focal,Dist,Height,Tilt,FOV,PPM,Target,Status\n";
+        projectRegistry.forEach(c => csv += `"${c.id}","${c.brand}","${c.model}",${c.focal},${c.dist},${c.h},${c.tilt},${c.fov},${c.ppm},${c.target},${parseInt(c.ppm)>=SIRA[c.target]?'PASS':'FAIL'}\n`);
+        const a = document.createElement('a'); 
+        a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv); 
+        a.download = 'Camera_Registry.csv'; 
+        a.click();
+    }
+
+    function syncPrintData() {
+        document.getElementById('pdf-proj').innerText = document.getElementById('pName').value || "N/A";
+        document.getElementById('pdf-client').innerText = document.getElementById('pClient').value || "N/A";
+        document.getElementById('pdf-author').innerText = document.getElementById('pAuthor').value || "N/A";
+        document.getElementById('pdf-date').innerText = document.getElementById('pDate').value || new Date().toLocaleDateString();
+    }
+
+    window.onload = function() {
+        if(typeof savedData !== 'undefined' && savedData.registry && savedData.registry.length > 0) {
+            document.getElementById('pName').value = savedData.name || ''; 
+            document.getElementById('pClient').value = savedData.client || '';
+            document.getElementById('pDate').value = savedData.date || ''; 
+            document.getElementById('pAuthor').value = savedData.author || '';
+            projectRegistry = savedData.registry; 
+            updateUI();
+        }
+        calculate();
+    };
+</script>
+</body>
+</html>
